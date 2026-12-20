@@ -1,0 +1,25 @@
+# RQ0 baseline: fine-tuned HuBERT base, last layer, masked mean pooling, linear head.
+# One fold per call:  python train.py --config_file config/baseline.yml DATASETS.FOLD 0
+MODEL:
+  PRETRAINED: "facebook/hubert-base-ls960"
+  FREEZE_FEATURE_ENCODER: True
+  LAYER: -1
+  LAYER_FUSION: False
+
+INPUT:
+  MAX_SECONDS: 4.0          # set from prep/cache_audio.py
+
+DATASETS:
+  FOLDS_FILE: "splits/folds_seed1234.csv"
+  H5: "../cache/svd_phrase_16k.h5"
+
+SOLVER:
+  BASE_LR: 0.00003
+  HEAD_LR_FACTOR: 10.0
+  MAX_EPOCHS: 30
+  WARMUP_EPOCHS: 3
+  IMS_PER_BATCH: 16
+  PATIENCE: 8
+  SEED: 1234
+
+LOG_NAME: "hubert_baseline"

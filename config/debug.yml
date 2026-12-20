@@ -1,0 +1,19 @@
+# Quick end-to-end check (a few minutes): 2 epochs x 5 iterations, then test.
+#   python train.py --config_file config/debug.yml
+# Add MODEL.PRETRAIN_CHOICE random to run without downloading the weights.
+MODEL:
+  PRETRAINED: "facebook/hubert-base-ls960"
+
+DATASETS:
+  FOLDS_FILE: "splits/folds_seed1234.csv"
+  H5: "../cache/svd_phrase_16k.h5"
+
+SOLVER:
+  MAX_EPOCHS: 2
+  WARMUP_EPOCHS: 1
+  IMS_PER_BATCH: 4
+  MAX_ITERS_PER_EPOCH: 5
+  CHECKPOINT_PERIOD: 1
+  LOG_PERIOD: 1
+
+LOG_NAME: "debug"

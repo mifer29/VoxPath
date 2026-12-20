@@ -1,0 +1,11 @@
+from .hubert_classifier import HuBERTClassifier
+
+
+def make_model(cfg):
+    return HuBERTClassifier(cfg)
+
+
+def count_parameters(model):
+    total = sum(p.numel() for p in model.parameters())
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    return total, trainable

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+models/
+*.h5
+*.pth
+*.out
+backup_*.tar
