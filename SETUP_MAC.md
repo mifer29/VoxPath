@@ -3,15 +3,22 @@
 The laptop is for **data preparation, the RQ1 probing work and debugging**. Fine-tuning the full
 5-fold baseline (RQ0) needs a GPU: do that on the lab computer (see `SETUP.md`) or on a GPU service.
 
-Everything goes in one folder, same layout as on the lab machine:
+Everything goes in the `Final_Project` folder, with the same layout as on the lab machine:
 
 ```
-~/voxpath-work/
-├── VoxPath/     this repo
+~/Desktop/MASTER/AUDIO/Final_Project/     ($BASE below)
+├── VoxPath/     this repo (the only copy, linked to GitHub)
+│   └── venv/    the Python environment (listed in .gitignore, so it is never committed)
 ├── svd/         SVD audio (any sub-folder layout; prep searches it recursively)
 ├── cache/       svd_phrase_16k.h5, written by prep
-├── hf_cache/    HuBERT weights (~380 MB)
-└── venv/        the Python environment (outside the repo, so it is never committed)
+└── hf_cache/    HuBERT weights (~380 MB)
+```
+
+Every command below uses `$BASE`. It only lasts for the terminal window it is set in, so set it in
+each new terminal (if it is empty, a path like `$BASE/cache` becomes a path at the top of the disk and fails with "Permission denied"):
+
+```bash
+export BASE=$HOME/Desktop/MASTER/AUDIO/Final_Project
 ```
 
 ## 1. Python and git
@@ -27,12 +34,14 @@ If Python is older than 3.10 or newer than 3.12, install one with Homebrew
 ## 2. Code and environment
 
 ```bash
-export BASE=$HOME/voxpath-work
-mkdir -p $BASE && cd $BASE
-git clone https://github.com/mifer29/VoxPath.git        # your repo URL
+export BASE=$HOME/Desktop/MASTER/AUDIO/Final_Project
+cd $BASE
+# the repo is already in $BASE/VoxPath; on a new machine get it with:
+# git clone https://github.com/mifer29/VoxPath.git
 
-python3 -m venv $BASE/venv
-source $BASE/venv/bin/activate
+cd $BASE/VoxPath
+python3.11 -m venv venv                # the default python3 on macOS is 3.9, too old
+source $BASE/VoxPath/venv/bin/activate
 python -m pip install --upgrade pip
 
 cd $BASE/VoxPath
@@ -49,7 +58,12 @@ python -c "import torch, transformers, parselmouth; print(torch.__version__, tra
 python -c "import torch; print('mps:', torch.backends.mps.is_available())"
 ```
 
-Every new terminal: `source $HOME/voxpath-work/venv/bin/activate` and `cd $HOME/voxpath-work/VoxPath`.
+Every new terminal:
+```bash
+export BASE=$HOME/Desktop/MASTER/AUDIO/Final_Project
+source $BASE/VoxPath/venv/bin/activate
+cd $BASE/VoxPath
+```
 
 ## 3. Data
 
@@ -73,7 +87,7 @@ find $BASE/svd -iname "*phrase*" | wc -l      # should be in the thousands
 
 ```bash
 cd $BASE/VoxPath
-source $BASE/venv/bin/activate
+source $BASE/VoxPath/venv/bin/activate
 bash prep.sh
 ```
 

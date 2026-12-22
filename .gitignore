@@ -6,3 +6,4 @@ models/
 *.out
 backup_*.tar
 .DS_Store
+venv/
