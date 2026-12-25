@@ -50,6 +50,17 @@ class HuBERTClassifier(nn.Module):
         if m.FREEZE_BACKBONE:
             for p in self.backbone.parameters():
                 p.requires_grad = False
+        if m.FREEZE_LAYERS > 0:  # partial fine-tuning: states 0..FREEZE_LAYERS stay pretrained
+            if not 0 < m.FREEZE_LAYERS <= hcfg.num_hidden_layers:
+                raise ValueError("MODEL.FREEZE_LAYERS must be in 1..{}".format(hcfg.num_hidden_layers))
+            bb, enc = self.backbone, self.backbone.encoder
+            frozen = [bb.feature_extractor, bb.feature_projection, enc.pos_conv_embed, enc.layer_norm,
+                      *enc.layers[:m.FREEZE_LAYERS]]
+            for module in frozen:
+                for p in module.parameters():
+                    p.requires_grad = False
+            if getattr(bb, "masked_spec_embed", None) is not None:
+                bb.masked_spec_embed.requires_grad = False
 
         self.num_states = hcfg.num_hidden_layers + 1  # 13 for base: index 0 = before the transformer
         self.layer_fusion = m.LAYER_FUSION
@@ -71,7 +82,7 @@ class HuBERTClassifier(nn.Module):
         n = self.backbone._get_feat_extract_output_lengths(lengths).clamp(max=num_frames)
         return torch.arange(num_frames, device=lengths.device)[None, :] < n[:, None]
 
-    def _encode(self, wav):
+    def _encode(self, wav, last=None):
         """Same computation as HubertModel.forward (no attention mask), but returns every hidden state.
 
         Done explicitly because `output_hidden_states=True` in recent transformers versions leaves out
@@ -90,7 +101,7 @@ class HuBERTClassifier(nn.Module):
         h = enc.layer_norm(h)
         h = enc.dropout(h)
         states = [h]
-        for layer in enc.layers:
+        for layer in enc.layers[:last]:  # last = stop after this transformer layer (None = all)
             skip = self.training and bb.config.layerdrop > 0 and torch.rand([]).item() < bb.config.layerdrop
             if not skip:
                 out = layer(h)
@@ -98,17 +109,18 @@ class HuBERTClassifier(nn.Module):
             states.append(h)
         return states
 
-    def hidden_states(self, wav, lengths):
-        """all hidden states (list of num_states tensors (B, T, D)) and the frame mask"""
+    def hidden_states(self, wav, lengths, last=None):
+        """hidden states 0..last (all if None; list of tensors (B, T, D)) and the frame mask"""
         with torch.set_grad_enabled(torch.is_grad_enabled() and not self.freeze_backbone):
-            hs = self._encode(wav)
+            hs = self._encode(wav, last)
         return hs, self.frame_mask(lengths, hs[0].shape[1])
 
     def layer_weights(self):
         return torch.softmax(self.layer_logits, 0) if self.layer_fusion else None
 
     def forward(self, wav, lengths):
-        hs, mask = self.hidden_states(wav, lengths)
+        # a single layer feeds the head: the layers above it cannot change the output, so skip them
+        hs, mask = self.hidden_states(wav, lengths, last=None if self.layer_fusion else self.layer)
         if self.layer_fusion:
             w = self.layer_weights().to(hs[0].dtype)
             h = sum(w[i] * hs[i] for i in range(self.num_states))

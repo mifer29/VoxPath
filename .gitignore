@@ -7,3 +7,4 @@ models/
 backup_*.tar
 .DS_Store
 venv/
+features/*.npz

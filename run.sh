@@ -4,6 +4,10 @@
 #   tail -f run.out
 # Other runs (extra KEY VALUE overrides go at the end):
 #   CONFIG=config/baseline.yml RUN=hubert_fusion nohup bash run.sh MODEL.LAYER_FUSION True > fusion.out 2>&1 &
+# RQ3 runs:
+#   RUN=hubert_layer4    nohup bash run.sh MODEL.LAYER 4 > layer4.out 2>&1 &
+#   RUN=hubert_l4_frozen nohup bash run.sh MODEL.LAYER 4 MODEL.FREEZE_BACKBONE True > l4_frozen.out 2>&1 &
+#   RUN=hubert_freeze4   nohup bash run.sh MODEL.FREEZE_LAYERS 4 > freeze4.out 2>&1 &
 # Restart from fold 2 (folds 0-1 already done):
 #   FIRST=2 nohup bash run.sh > run.out 2>&1 &
 set -e

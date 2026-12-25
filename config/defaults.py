@@ -26,6 +26,9 @@ _C.MODEL.PRETRAIN_CHOICE = "pretrained"
 _C.MODEL.FREEZE_FEATURE_ENCODER = True
 # Freeze the whole backbone: only the head (and fusion weights) train -> a linear probe
 _C.MODEL.FREEZE_BACKBONE = False
+# Partial fine-tuning: freeze everything up to and including transformer layer N (feature projection,
+# positional conv, input LayerNorm, masked-time embedding, layers 1..N); layers N+1..12 train. 0 = off
+_C.MODEL.FREEZE_LAYERS = 0
 # Which hidden state feeds the head: 0 = CNN+positional output, 12 = last transformer layer, -1 = last
 _C.MODEL.LAYER = -1
 # RQ3: softmax-weighted sum of all hidden states instead of a single one (overrides MODEL.LAYER)
